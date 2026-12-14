@@ -3,81 +3,74 @@ import * as React from 'react';
 import { useIntl } from 'react-intl';
 import { ArrowClockwise } from '@strapi/icons';
 import { Field, TextInput, useComposedRefs } from '@strapi/design-system';
-import { FieldValue, InputProps, useFocusInputField } from '@strapi/strapi/admin';
-import { getTranslation } from '../../utils/getTranslation';
-import { generateUUID, getOptions, isValidUUIDValue } from '../../utils/helpers';
+import { useField, useFocusInputField, type InputProps } from '@strapi/strapi/admin';
 
-type TProps = InputProps &
-  FieldValue & {
-    labelAction?: React.ReactNode;
-    attribute?: {
-      disableAutoFill: boolean;
-      disableRegenerate: boolean;
-      uuidFormat: string;
-    };
-  };
+import { generateUUID, getOptions, isValidFormat, isValidUUIDValue } from '../../../../shared/uuid';
+import { getTranslation } from '../../utils/getTranslation';
+
+type TProps = InputProps & {
+  labelAction?: React.ReactNode;
+  attribute?: { options?: Record<string, unknown> };
+};
 
 const Input = React.forwardRef<HTMLInputElement, TProps>(
   (
-    {
-      hint,
-      disabled = false,
-      labelAction,
-      label,
-      name,
-      required = false,
-      onChange,
-      value,
-      error,
-      placeholder,
-      attribute,
-    },
+    { hint, disabled = false, labelAction, label, name, required = false, placeholder, attribute },
     forwardedRef
   ) => {
     const { formatMessage } = useIntl();
     const fieldRef = useFocusInputField<HTMLInputElement>(name);
     const composedRefs = useComposedRefs(forwardedRef, fieldRef);
 
-    const [fieldError, setFieldError] = React.useState<string | undefined>(error);
+    // Read the value from the form instead of relying on props: some views (e.g.
+    // content history) render custom fields without `value` and `onChange`.
+    const field = useField<string>(name);
+    const currentValue = typeof field.value === 'string' ? field.value : '';
+    const canEdit = !disabled && typeof field.onChange === 'function';
 
     const { disableAutoFill, disableRegenerate, uuidFormat } = getOptions(attribute);
-    const currentValue = typeof value === 'string' ? value : '';
 
-    const getFieldError = () =>
-      formatMessage({
-        id: 'uuid.form.field.error',
-        defaultMessage: 'The UUID format is invalid.',
-      });
+    const setValue = React.useCallback(
+      (value: string) => {
+        if (typeof field.onChange === 'function') field.onChange(name, value);
+      },
+      [field.onChange, name]
+    );
 
+    // Fill an empty field once, when the entry is opened or created
     React.useEffect(() => {
-      if (!value && !disableAutoFill) {
-        const newUUID = generateUUID(uuidFormat);
-        onChange({ target: { value: newUUID, name } } as React.ChangeEvent<HTMLInputElement>);
+      if (canEdit && !currentValue && !disableAutoFill) {
+        const value = generateUUID(uuidFormat);
+        if (value) setValue(value);
       }
-    }, [value, attribute]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentValue, canEdit, disableAutoFill, uuidFormat]);
 
-    React.useEffect(() => {
-      const isValid = isValidUUIDValue(uuidFormat, currentValue);
-      setFieldError(!isValid ? getFieldError() : undefined);
-    }, [value]);
-
-    // Helper function to handle the onChange event
-    const handleOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const { value } = e.target;
-
-      const isValid = isValidUUIDValue(uuidFormat, value);
-      setFieldError(!isValid ? getFieldError() : undefined);
-
-      onChange(e);
-    };
+    const clientError = !isValidFormat(uuidFormat)
+      ? formatMessage({
+          id: getTranslation('form.field.error.format'),
+          defaultMessage: 'The "UUID format" option of this field is not a valid regular expression.',
+        })
+      : !isValidUUIDValue(uuidFormat, currentValue)
+        ? formatMessage({
+            id: getTranslation('form.field.error'),
+            defaultMessage: 'The UUID format is invalid.',
+          })
+        : undefined;
 
     const handleRegenerate = () => {
-      const newUUID = generateUUID(uuidFormat);
-      onChange({ target: { value: newUUID, name } } as React.ChangeEvent<HTMLInputElement>);
+      const value = generateUUID(uuidFormat);
+      if (value) setValue(value);
     };
 
     return (
-      <Field.Root name={name} id={name} error={fieldError} hint={hint} required={required}>
+      <Field.Root
+        name={name}
+        id={name}
+        error={field.error ?? clientError}
+        hint={hint}
+        required={required}
+      >
         <Field.Label action={labelAction}>{label}</Field.Label>
 
         <TextInput
@@ -86,15 +79,16 @@ const Input = React.forwardRef<HTMLInputElement, TProps>(
             id: getTranslation('form.label'),
             defaultMessage: 'Advanced UUID',
           })}
-          disabled={disabled || !disableAutoFill}
+          disabled={!canEdit || !disableAutoFill}
           value={currentValue}
           placeholder={placeholder}
-          onChange={handleOnChange}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
           endAction={
+            canEdit &&
             !disableRegenerate && (
               <Field.Action
                 label={formatMessage({
-                  id: 'uuid.form.field.generate',
+                  id: getTranslation('form.field.generate'),
                   defaultMessage: 'Generate',
                 })}
                 onClick={handleRegenerate}

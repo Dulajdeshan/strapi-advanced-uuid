@@ -16,7 +16,7 @@ export default {
       },
       intlDescription: {
         id: getTranslation('form.description'),
-        defaultMessage: 'Generates a UUID v4',
+        defaultMessage: 'Generates a UUID v4 or a value matching a custom format',
       },
       icon: PluginIcon,
       components: {
@@ -32,6 +32,11 @@ export default {
             },
             name: 'options.uuid-format',
             type: 'text',
+            description: {
+              id: getTranslation('form.field.uuidFormat.description'),
+              defaultMessage:
+                'Optional regular expression, e.g. ^SKU-[0-9]{6}$. Leave empty to generate a UUID v4.',
+            },
           },
           {
             sectionTitle: {
@@ -47,7 +52,7 @@ export default {
                 name: 'options.disable-auto-fill',
                 type: 'checkbox',
                 description: {
-                  id: 'form.field.disableAutoFill.description',
+                  id: getTranslation('form.field.disableAutoFill.description'),
                   defaultMessage:
                     'Disable initial auto fill of the UUID. UUID field will be editable when this option is enabled.',
                 },
@@ -60,7 +65,7 @@ export default {
                 name: 'options.disable-regenerate',
                 type: 'checkbox',
                 description: {
-                  id: 'form.field.disableRegenerate.description',
+                  id: getTranslation('form.field.disableRegenerate.description'),
                   defaultMessage: 'Disable regeneration in the UI',
                 },
               },

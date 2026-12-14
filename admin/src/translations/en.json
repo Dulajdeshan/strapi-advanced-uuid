@@ -1,11 +1,16 @@
 {
   "form.label": "Advanced UUID",
-  "form.description": "Generates UUID v4",
+  "form.description": "Generates a UUID v4 or a value matching a custom format",
   "form.field.generate": "Generate",
   "form.field.error": "The UUID format is invalid.",
+  "form.field.error.format": "The \"UUID format\" option of this field is not a valid regular expression.",
   "form.field.uuidFormat": "UUID format",
+  "form.field.uuidFormat.description": "Optional regular expression, e.g. ^SKU-[0-9]{6}$. Leave empty to generate a UUID v4.",
+  "form.field.options": "Options",
   "form.field.disableRegenerate": "Disable regenerate",
   "form.field.disableRegenerate.description": "Disable regeneration in the UI",
-  "form.field.disableAutoFill": "Disable Auto Fill",
-  "form.field.disableAutoFill.description": "Disable initial auto fill of the UUID"
+  "form.field.disableAutoFill": "Disable auto fill",
+  "form.field.disableAutoFill.description": "Disable initial auto fill of the UUID. The field becomes editable when this option is enabled.",
+  "form.attribute.item.requiredField": "Required field",
+  "form.attribute.item.requiredField.description": "You won't be able to create an entry if this field is empty"
 }
