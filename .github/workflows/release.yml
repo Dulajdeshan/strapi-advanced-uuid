@@ -10,12 +10,12 @@ jobs:
     if: ${{ github.ref == 'refs/heads/release' }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       # Setup .npmrc file to publish to npm
       - name: node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '24.x'
       - name: Install dependencies
         run: yarn install
       - name: Building package
