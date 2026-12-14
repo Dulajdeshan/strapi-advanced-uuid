@@ -1,8 +1,8 @@
 import type { Core } from '@strapi/strapi';
-import { PLUGIN_ID } from '../../admin/src/pluginId';
+
+import { PLUGIN_ID } from '../../shared/uuid';
 
 const register = ({ strapi }: { strapi: Core.Strapi }) => {
-  // register phase
   strapi.customFields.register({
     name: 'uuid',
     plugin: PLUGIN_ID,

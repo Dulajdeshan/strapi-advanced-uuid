@@ -9,5 +9,5 @@
     "target": "esnext",    // Or the target from both `admin` and `server`
     "esModuleInterop": true
   },
-  "include": ["admin/**/*.ts", "server/**/*.ts", "tests/**/*.ts"]
+  "include": ["admin/**/*.ts", "server/**/*.ts", "shared/**/*.ts", "__tests__/**/*.ts"]
 }

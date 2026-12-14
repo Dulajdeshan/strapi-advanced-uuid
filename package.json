@@ -62,8 +62,8 @@
   "dependencies": {
     "@strapi/design-system": "^2.5.0",
     "@strapi/icons": "^2.5.0",
+    "randexp": "^0.6.1",
     "react-intl": "^6.6.2",
-    "regex-randstr": "^0.0.6",
     "uuid": "^11.0.2"
   },
   "devDependencies": {

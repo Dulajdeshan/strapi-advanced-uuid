@@ -6812,6 +6812,11 @@ dotenv@16.6.1:
   resolved "https://registry.yarnpkg.com/dotenv/-/dotenv-16.6.1.tgz#773f0e69527a8315c7285d5ee73c4459d20a8020"
   integrity sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==
 
+drange@^2.0.1:
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/drange/-/drange-2.1.0.tgz#3aaadb901241b391d29158c31655449495ae2a59"
+  integrity sha512-iCkOtdldk0yyAtCCXfCOFtrbFBrkk2kn/rIY/W8mlH30IIIm7jfGtqnmZ6BIGuhqOWGo4H+Rbj+k5UO+tL/oPw==
+
 dunder-proto@^1.0.1:
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/dunder-proto/-/dunder-proto-1.0.1.tgz#d7ae667e1dc83482f8b70fd0f6eefc50da30f58a"
@@ -11266,6 +11271,14 @@ quansync@^0.2.11:
   resolved "https://registry.yarnpkg.com/quansync/-/quansync-0.2.11.tgz#f9c3adda2e1272e4f8cf3f1457b04cbdb4ee692a"
   integrity sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA==
 
+randexp@^0.6.1:
+  version "0.6.1"
+  resolved "https://registry.yarnpkg.com/randexp/-/randexp-0.6.1.tgz#f65badbf992a96888daf577cb36f05982c20da1b"
+  integrity sha512-OKfFskZBqkEEOniLgSTsMpleZOc4lo0akIwZgS2ZwJBZWIl4svnm+kKdpWrRQy59E1/XiDQQ2YK7Wd/vi4xarA==
+  dependencies:
+    drange "^2.0.1"
+    ret "^0.5.1"
+
 range-parser@^1.2.1:
   version "1.2.1"
   resolved "https://registry.yarnpkg.com/range-parser/-/range-parser-1.2.1.tgz#3cf37023d199e1c24d1a55b84800c2f3e6468031"
@@ -11625,11 +11638,6 @@ redux@^4.2.0, redux@^4.2.1:
   dependencies:
     "@babel/runtime" "^7.9.2"
 
-regex-randstr@^0.0.6:
-  version "0.0.6"
-  resolved "https://registry.yarnpkg.com/regex-randstr/-/regex-randstr-0.0.6.tgz#163a577c08f2b6090b1a9f5d5587d51bd167aa00"
-  integrity sha512-Oywb8BWcnH8nspfc1sZIwy9Z75wUqBaCTCT8m1M4s0exNLUaqGZasIq849R9/XmD0mwo36hLv2Oc2H8E/Zkvdw==
-
 registry-auth-token@^5.0.2:
   version "5.1.0"
   resolved "https://registry.yarnpkg.com/registry-auth-token/-/registry-auth-token-5.1.0.tgz#3c659047ecd4caebd25bc1570a3aa979ae490eca"
@@ -11803,6 +11811,11 @@ restore-cursor@^5.0.0:
   dependencies:
     onetime "^7.0.0"
     signal-exit "^4.1.0"
+
+ret@^0.5.1:
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/ret/-/ret-0.5.1.tgz#9e12a43baa4ec7417ea62295ad121e16e17d21eb"
+  integrity sha512-Z/nyvABwcRnRD2mMP7Kz6G1dFZZqX1mNErOnxF42OCQKE07b9k9hK9SQxHL3LFEZUdzQaLM4dId1E/E6Vm4WhA==
 
 rimraf@3.0.2:
   version "3.0.2"

@@ -1,134 +1,84 @@
 import bootstrap from '../server/src/bootstrap';
-import services from '../server/src/services';
 
-describe('Strapi Lifecycle Methods for Different Models', () => {
-  let strapiMock;
+const UUID_FIELD = 'plugin::strapi-advanced-uuid.uuid';
 
-  beforeEach(() => {
-    // Clear any mocks before each test
-    jest.clearAllMocks();
+const createStrapi = () => {
+  const service = {
+    beforeCreate: jest.fn(),
+    beforeUpdate: jest.fn(),
+    afterUpdate: jest.fn(),
+  };
 
-    // Mock the Strapi object
-    strapiMock = {
-      plugin: jest.fn().mockReturnValue({
-        ...services,
-      }),
-      db: {
-        lifecycles: {
-          subscribe: jest.fn(),
+  const strapi: any = {
+    log: { warn: jest.fn() },
+    plugin: jest.fn(() => ({ service: () => service })),
+    db: { lifecycles: { subscribe: jest.fn() } },
+    contentTypes: {
+      'api::article.article': {
+        attributes: {
+          title: { type: 'string' },
+          uuid: { type: 'uid', customField: UUID_FIELD },
+          invoice: { type: 'uid', customField: UUID_FIELD, options: { 'uuid-format': '^INV/[0-9]{4}$' } },
+          broken: { type: 'uid', customField: UUID_FIELD, options: { 'uuid-format': '[a-z' } },
         },
       },
-      contentTypes: {
-        'api::article.article': {
-          attributes: {
-            uuidField: {
-              customField: 'plugin::strapi-advanced-uuid.uuid',
-              options: { 'uuid-format': '^[A-Za-z0-9]{5}$', 'disable-auto-fill': false },
-            },
-            title: {
-              type: 'string',
-            },
-          },
-        },
-        'api::product.product': {
-          attributes: {
-            sku: {
-              customField: 'plugin::strapi-advanced-uuid.uuid',
-              options: { 'uuid-format': '^[0-9a-zA-Z-]{8}$', 'disable-auto-fill': false },
-            },
-            name: {
-              type: 'string',
-            },
-          },
-        },
-      },
-    };
+      'api::tag.tag': { attributes: { name: { type: 'string' } } },
+    },
+    components: {
+      'shared.item': { attributes: { code: { type: 'uid', customField: UUID_FIELD } } },
+    },
+  };
 
-    // Call the bootstrap method to set up lifecycle hooks
-    bootstrap({ strapi: strapiMock });
-  });
+  return { strapi, service };
+};
 
-  test('should subscribe to beforeCreate and beforeUpdate hooks', () => {
-    // Ensure the subscribe method is called
-    expect(strapiMock.db.lifecycles.subscribe).toHaveBeenCalledWith(
-      expect.objectContaining({
-        models: expect.arrayContaining(['api::article.article', 'api::product.product']),
-        beforeCreate: expect.any(Function),
-        beforeUpdate: expect.any(Function),
-      })
-    );
-  });
+describe('bootstrap', () => {
+  it('subscribes the content types and components that have UUID fields', () => {
+    const { strapi } = createStrapi();
+    bootstrap({ strapi });
 
-  test('beforeCreate generates UUID for article if not provided', () => {
-    // Extract the beforeCreate hook
-    const lifecycleHook = strapiMock.db.lifecycles.subscribe.mock.calls[0][0].beforeCreate;
-
-    // Mock the event for creating an article
-    const event = {
-      action: 'beforeCreate',
-      model: strapiMock.contentTypes['api::article.article'],
-      params: { data: { title: 'New Article' } }, // uuidField not provided
-    };
-
-    // Invoke the lifecycle hook
-    lifecycleHook(event);
-
-    // Assert that UUID is generated and matches the expected format
-    expect(event.params.data).toMatchObject({
-      uuidField: expect.stringMatching(/^[A-Za-z0-9]{5}$/),
-      title: 'New Article',
+    expect(strapi.db.lifecycles.subscribe).toHaveBeenCalledTimes(1);
+    const subscriber = strapi.db.lifecycles.subscribe.mock.calls[0][0];
+    expect(subscriber.models).toEqual(['api::article.article', 'shared.item']);
+    expect(subscriber).toMatchObject({
+      beforeCreate: expect.any(Function),
+      beforeUpdate: expect.any(Function),
+      afterUpdate: expect.any(Function),
     });
   });
 
-  test('beforeCreate validates SKU format for product', () => {
-    // Extract the beforeCreate hook
-    const lifecycleHook = strapiMock.db.lifecycles.subscribe.mock.calls[0][0].beforeCreate;
+  it('forwards lifecycle events to the service', async () => {
+    const { strapi, service } = createStrapi();
+    bootstrap({ strapi });
+    const subscriber = strapi.db.lifecycles.subscribe.mock.calls[0][0];
+    const event = { model: {}, params: {} };
 
-    // Mock the event for creating a product with an invalid SKU
-    const event = {
-      action: 'beforeCreate',
-      model: strapiMock.contentTypes['api::product.product'],
-      params: { data: { sku: 'invalidsku' } }, // Doesn't match format ^[0-9a-zA-Z-]{8}$
-    };
+    await subscriber.beforeCreate(event);
+    await subscriber.beforeUpdate(event);
+    await subscriber.afterUpdate(event);
 
-    // Assert that YupValidationError is thrown
-    expect(() => lifecycleHook(event)).toThrow('You have some issues');
+    expect(service.beforeCreate).toHaveBeenCalledWith(event);
+    expect(service.beforeUpdate).toHaveBeenCalledWith(event);
+    expect(service.afterUpdate).toHaveBeenCalledWith(event);
   });
 
-  test('beforeCreate does not auto-generate UUID if disableAutoFill is true', () => {
-    // Mock model with disableAutoFill set to true
-    const userModel = {
-      attributes: {
-        userId: {
-          customField: 'plugin::strapi-advanced-uuid.uuid',
-          options: { 'uuid-format': '^[0-9]{6}$', 'disable-auto-fill': true },
-        },
-        username: {
-          type: 'string',
-        },
-      },
-    };
+  it('lets Strapi accept custom formats and warns about invalid ones', () => {
+    const { strapi } = createStrapi();
+    bootstrap({ strapi });
+    const { attributes } = strapi.contentTypes['api::article.article'];
 
-    // Update strapiMock to add the userModel
-    strapiMock.contentTypes['api::user.user'] = userModel;
+    expect(new RegExp(attributes.invoice.regex).test('INV/1234')).toBe(true);
+    expect(attributes.uuid.regex).toBeUndefined();
+    expect(attributes.broken.regex).toBeUndefined();
+    expect(strapi.log.warn).toHaveBeenCalledWith(expect.stringContaining('api::article.article.broken'));
+  });
 
-    // Call the bootstrap method to update lifecycle hooks
-    bootstrap({ strapi: strapiMock });
+  it('does not subscribe when no model uses the field', () => {
+    const { strapi } = createStrapi();
+    strapi.contentTypes = { 'api::tag.tag': { attributes: {} } };
+    strapi.components = {};
+    bootstrap({ strapi });
 
-    // Extract the beforeCreate hook
-    const lifecycleHook = strapiMock.db.lifecycles.subscribe.mock.calls[1][0].beforeCreate;
-
-    // Mock the event for creating a user
-    const event = {
-      action: 'beforeCreate',
-      model: userModel,
-      params: { data: { username: 'testuser' } }, // userId not provided
-    };
-
-    // Invoke the lifecycle hook
-    lifecycleHook(event);
-
-    // Assert that userId is not generated
-    expect(event.params.data).not.toHaveProperty('userId');
+    expect(strapi.db.lifecycles.subscribe).not.toHaveBeenCalled();
   });
 });
