@@ -32,12 +32,13 @@ jobs:
           git merge --no-ff --no-edit "origin/${{ github.ref_name }}"
 
       # Only the commit analyzer and release notes generator run, so no npm auth is needed.
-      # GITHUB_ACTIONS is blanked so semantic-release takes the branch name from the local
-      # checkout (release) instead of GITHUB_REF (the dispatched branch).
+      # GITHUB_ACTIONS is unset in the shell so semantic-release takes the branch name from the
+      # local checkout (release) instead of GITHUB_REF (the dispatched branch). It has to be
+      # unset here: the runner ignores attempts to override GITHUB_* variables in `env:`.
       - name: Preview next release (dry run)
         run: >-
+          env -u GITHUB_ACTIONS
           npx --yes semantic-release@25 --dry-run --no-ci
           --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator
         env:
-          GITHUB_ACTIONS: ''
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
