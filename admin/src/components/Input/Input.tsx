@@ -6,7 +6,6 @@ import { Field, TextInput, useComposedRefs } from '@strapi/design-system';
 import { FieldValue, InputProps, useFocusInputField } from '@strapi/strapi/admin';
 import { getTranslation } from '../../utils/getTranslation';
 import { generateUUID, getOptions, isValidUUIDValue } from '../../utils/helpers';
-import { IconButton } from '@strapi/design-system';
 
 type TProps = InputProps &
   FieldValue & {
@@ -18,7 +17,7 @@ type TProps = InputProps &
     };
   };
 
-const Input = React.forwardRef<HTMLButtonElement, TProps>(
+const Input = React.forwardRef<HTMLInputElement, TProps>(
   (
     {
       hint,
@@ -42,6 +41,7 @@ const Input = React.forwardRef<HTMLButtonElement, TProps>(
     const [fieldError, setFieldError] = React.useState<string | undefined>(error);
 
     const { disableAutoFill, disableRegenerate, uuidFormat } = getOptions(attribute);
+    const currentValue = typeof value === 'string' ? value : '';
 
     const getFieldError = () =>
       formatMessage({
@@ -57,7 +57,7 @@ const Input = React.forwardRef<HTMLButtonElement, TProps>(
     }, [value, attribute]);
 
     React.useEffect(() => {
-      const isValid = isValidUUIDValue(uuidFormat, value);
+      const isValid = isValidUUIDValue(uuidFormat, currentValue);
       setFieldError(!isValid ? getFieldError() : undefined);
     }, [value]);
 
@@ -87,7 +87,7 @@ const Input = React.forwardRef<HTMLButtonElement, TProps>(
             defaultMessage: 'Advanced UUID',
           })}
           disabled={disabled || !disableAutoFill}
-          value={value}
+          value={currentValue}
           placeholder={placeholder}
           onChange={handleOnChange}
           endAction={
@@ -99,9 +99,7 @@ const Input = React.forwardRef<HTMLButtonElement, TProps>(
                 })}
                 onClick={handleRegenerate}
               >
-                <IconButton variant="ghost">
-                  <ArrowClockwise fill="neutral400" />
-                </IconButton>
+                <ArrowClockwise fill="neutral500" />
               </Field.Action>
             )
           }
