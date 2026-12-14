@@ -1,0 +1,43 @@
+name: Release Preview
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preview-release:
+    name: Preview Release before Publishing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # semantic-release checks push access, even in a dry run (nothing is pushed)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      # Release tags live on `release`, and most of them are not reachable from `main`.
+      # Merge the dispatched branch into a local copy of `release`, so the preview shows what
+      # merging it would publish. Nothing is pushed.
+      - name: Merge ${{ github.ref_name }} into a local release branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B release origin/release
+          git merge --no-ff --no-edit "origin/${{ github.ref_name }}"
+
+      # Only the commit analyzer and release notes generator run, so no npm auth is needed.
+      # GITHUB_ACTIONS is blanked so semantic-release takes the branch name from the local
+      # checkout (release) instead of GITHUB_REF (the dispatched branch).
+      - name: Preview next release (dry run)
+        run: >-
+          npx --yes semantic-release@25 --dry-run --no-ci
+          --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator
+        env:
+          GITHUB_ACTIONS: ''
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
