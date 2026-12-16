@@ -4053,7 +4053,7 @@
     yup "0.32.9"
     zod "4.6.7"
 
-"@strapi/utils@5.66.0":
+"@strapi/utils@5.66.0", "@strapi/utils@^5.66.0":
   version "5.66.0"
   resolved "https://registry.yarnpkg.com/@strapi/utils/-/utils-5.66.0.tgz#8e952dd205c881596e5c6024648d8c8223f11eba"
   integrity sha512-ui2KBOeVL6OtaGooYiSyf/a4n/5er/UTuR8uRFExEtNySX7BSsysQyxCvgSO07JMO7LbfafbxGysX3e+f/1tOA==
