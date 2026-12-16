@@ -1,5 +1,5 @@
 <p align="center">
-     <img src="./docs/screenshots/strapi-advanced-uuid.png" alt="Advanced UUID" width="100">
+     <img src="https://raw.githubusercontent.com/Dulajdeshan/strapi-advanced-uuid/main/docs/screenshots/strapi-advanced-uuid.png" alt="Advanced UUID" width="100">
 </p>
 
 <h1 align="center">
@@ -46,19 +46,19 @@ The plugin must be listed in your Strapi app's own `package.json` dependencies. 
 
 After installation you will find the `Advanced UUID` at the custom fields section of the content-type builder.
 
-![strapi advanced uuid](./docs/screenshots/screenshot-1.png)
+![strapi advanced uuid](https://raw.githubusercontent.com/Dulajdeshan/strapi-advanced-uuid/main/docs/screenshots/screenshot-1.png)
 
 Now you can define the field attributes. `Advanced UUID` field allows you to define the custom regular expression (`UUID format`) for your field. Default UUID format will be [`UUID V4`](https://www.npmjs.com/package/uuid#uuidv4options-buffer-offset).
 
-![strapi advanced uuid](./docs/screenshots/screenshot-2.png)
+![strapi advanced uuid](https://raw.githubusercontent.com/Dulajdeshan/strapi-advanced-uuid/main/docs/screenshots/screenshot-2.png)
 
 ### How to Use Custom Regular Expression
 
-![strapi advanced uuid](./docs/screenshots/screenshot-3.png)
+![strapi advanced uuid](https://raw.githubusercontent.com/Dulajdeshan/strapi-advanced-uuid/main/docs/screenshots/screenshot-3.png)
 
 Now You can create new records via the Admin panel, API or GraphQL, and the plugin will automatically generate a UUID for each new record created.
 
-![strapi advanced uuid](./docs/screenshots/screenshot-4.png)
+![strapi advanced uuid](https://raw.githubusercontent.com/Dulajdeshan/strapi-advanced-uuid/main/docs/screenshots/screenshot-4.png)
 
 A few notes on formats:
 
@@ -106,4 +106,4 @@ If you want to say **Thank You** and/or support the active development of `Strap
 
 ## 🧾 License
 
-This plugin is licensed under the MIT License. See the [LICENSE](./LICENSE) file for more information.
+This plugin is licensed under the MIT License. See the [LICENSE](https://github.com/Dulajdeshan/strapi-advanced-uuid/blob/main/LICENSE) file for more information.
