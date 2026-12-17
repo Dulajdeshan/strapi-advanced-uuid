@@ -9,14 +9,14 @@
     "uuid",
     "regex"
   ],
-  "homepage": "https://github.com/Dulajdeshan/strapi-advanced-uuid",
-  "readme": "https://github.com/Dulajdeshan/strapi-advanced-uuid#readme",
+  "homepage": "https://github.com/dovespire/strapi-advanced-uuid",
+  "readme": "https://github.com/dovespire/strapi-advanced-uuid#readme",
   "bugs": {
-    "url": "https://github.com/Dulajdeshan/strapi-advanced-uuid/issues",
+    "url": "https://github.com/dovespire/strapi-advanced-uuid/issues",
     "email": "dulajdeshans@gmail.com"
   },
   "repository": {
-    "url": "git+https://github.com/Dulajdeshan/strapi-advanced-uuid.git",
+    "url": "git+https://github.com/dovespire/strapi-advanced-uuid.git",
     "type": "git",
     "directory": "."
   },
